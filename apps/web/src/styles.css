@@ -36,3 +36,102 @@
 @media(max-width:800px){.hero-profile{height:445px;max-width:470px;margin:0 auto 20px}.hero-copy{padding-bottom:30px}.profile-portrait-frame{top:32px}.profile-identity{bottom:17px}.profile-experience{right:0;top:38px}}
 @media(max-width:450px){.brand-word{font-size:25px}.brand-byline{font-size:9px}.hero h1{font-size:clamp(42px,11vw,53px)}.hero-profile{height:390px}.profile-backdrop{inset:10px 0 10px}.profile-portrait-frame{top:30px;width:244px;height:244px}.profile-identity{bottom:5px;left:8px;right:8px;padding:15px 17px}.profile-identity strong{font-size:25px}.profile-experience{top:20px;right:-5px;padding:9px 11px}.profile-experience strong{font-size:23px}.profile-experience span{font-size:9px}.hero-secondary-link{padding-top:0}}
 @media(prefers-reduced-motion:reduce){.profile-portrait-frame,.profile-backdrop{transition:none}}
+
+/* Ayu supplied brand lockup */
+.ayu-brand-logo{display:inline-flex;line-height:0}
+.ayu-brand-logo img{display:block;width:230px;height:auto}
+.ayu-brand-logo--compact img{width:154px}
+.ayu-brand-logo--inverse{background:#fbf7ee;border-radius:8px;padding:5px 8px}
+.header .brand-signature{height:78px}
+.header .brand-signature .ayu-brand-logo img{width:150px}
+.footer .brand{letter-spacing:0}
+.footer .ayu-brand-logo img{width:118px}
+.header-contact{margin-left:auto;background:#414f2c;color:#fff;border-radius:999px;padding:11px 17px;font-size:12px;font-weight:800;white-space:nowrap}
+.header-contact:hover{background:#a85f36}
+
+/* Programme and rate card */
+.rates-page{min-height:100vh;max-width:100%;overflow-x:hidden;background:#fcf9f2;color:#303923}
+.rates-header{height:94px;background:rgba(252,249,242,.96);border-bottom:1px solid #e6dfd2;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.rates-header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.rates-logo-link{display:inline-flex}
+.rates-header-actions{display:flex;align-items:center;gap:24px}
+.rates-header-actions a{display:inline-flex;align-items:center;gap:7px;color:#556044;font-size:13px;font-weight:700}
+.rates-header-actions a:hover{color:#a85f36}
+.rates-hero{background:radial-gradient(circle at 83% 15%,rgba(190,108,55,.14),transparent 32%),linear-gradient(140deg,#f7f0e4,#fcfaf5 60%);border-bottom:1px solid #eadfce}
+.rates-hero-inner{min-height:520px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-top:75px;padding-bottom:80px}
+.rates-kicker,.rates-section-number{font-size:11px;font-weight:800;letter-spacing:2.3px;color:#af653a}
+.rates-hero h1{font-size:clamp(54px,7vw,90px);line-height:1.03;margin:18px 0 26px;max-width:850px;color:#303923}
+.rates-hero h1 em{color:#a96139}
+.rates-hero>div>p{font-size:17px;line-height:1.8;color:#646c58;max-width:670px}
+.rates-trust{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:11px 15px;border:1px solid #d9cbb9;border-radius:999px;color:#596149;font-size:12px;background:rgba(255,255,255,.52)}
+.rates-expertise{padding:85px 0;background:#fffdf8}
+.rates-expertise-grid{display:grid;grid-template-columns:.85fr 1.45fr;gap:80px;align-items:start}
+.rates-expertise-grid>*{min-width:0}
+.rates-expertise h2,.rates-section-heading h2,.consultation-card h2,.rates-next-step h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(34px,4vw,52px);font-weight:500;line-height:1.18;margin:14px 0 0;letter-spacing:-1px}
+.rates-chips{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 27px}
+.rates-chips span{display:inline-flex;align-items:center;gap:7px;border:1px solid #aab096;border-radius:999px;padding:9px 14px;color:#4f5940;font-size:13px;font-weight:700;background:#fff}
+.rates-expertise-grid p{color:#69705e;font-size:15px;line-height:1.85;margin:0;max-width:710px}
+.rates-expertise-grid p strong{color:#a25c35}
+.rates-programmes{padding:100px 0 110px;background:#f2ede1}
+.rates-section-heading{display:flex;align-items:end;justify-content:space-between;gap:35px;margin-bottom:42px}
+.rates-section-heading>*{min-width:0}
+.rates-section-heading p{color:#777a68;font-size:13px;margin:0 0 8px}
+.programme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.programme-card{position:relative;background:#fffdf8;border:1px solid #ded6c8;border-radius:20px;padding:31px 28px 28px;box-shadow:0 12px 38px rgba(58,61,42,.06)}
+.programme-card--featured{background:#414f2c;color:#fff;border-color:#414f2c;transform:translateY(-10px);box-shadow:0 20px 50px rgba(55,67,37,.2)}
+.programme-badge{position:absolute;right:20px;top:18px;background:#bc6a3b;color:#fff;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.programme-name{font-weight:800;font-size:15px;margin:0 0 10px;max-width:65%;color:#4a5537}
+.programme-card--featured .programme-name{color:#f5eedf}
+.programme-price{font-family:'Playfair Display',Georgia,serif;font-size:43px;font-weight:600;letter-spacing:-1px;color:#a85f36;margin:0 0 26px}
+.programme-card--featured .programme-price{color:#fff}
+.programme-card dl{margin:0}
+.programme-card dl>div{padding:18px 0;border-top:1px solid #e7e0d5}
+.programme-card--featured dl>div{border-color:rgba(255,255,255,.18)}
+.programme-card dt{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#9a765f;margin-bottom:7px}
+.programme-card--featured dt{color:#dfba9f}
+.programme-card dd{margin:0;color:#545d49;font-size:13px;line-height:1.65}
+.programme-card--featured dd{color:#eef0e8}
+.consultation-section{padding:90px 0;background:#fffdf8}
+.consultation-card{border:2px solid #af653a;border-radius:22px;padding:42px 46px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px}
+.consultation-card h2{font-size:38px;margin:10px 0 12px}
+.consultation-card p{color:#6a715e;line-height:1.75;max-width:660px;margin:0}
+.consultation-price{min-width:230px;text-align:center;background:#b5663b;color:#fff;border-radius:16px;padding:22px 30px}
+.consultation-price span{display:block;font-size:12px;font-weight:800;margin-bottom:5px}
+.consultation-price strong{font-family:'Playfair Display',Georgia,serif;font-size:40px}
+.rates-next-step{padding:85px 0;background:#e7e4d2}
+.rates-next-step-inner{display:flex;align-items:center;justify-content:space-between;gap:30px}
+.rates-next-step h2{font-size:40px;margin-top:10px}
+.rates-next-step .primary-button{margin:0;flex-shrink:0;background:#414f2c}
+.rates-footer{background:#303923;color:#fff;padding:30px 0}
+.rates-footer-inner{display:flex;align-items:center;gap:28px}
+.rates-footer-inner span{font-size:12px;color:#c8ccb9}
+.rates-footer-inner>a:last-child{margin-left:auto;font-size:12px;font-weight:700}
+.rates-footer .ayu-brand-logo img{width:108px}
+
+@media(max-width:900px){.programme-grid{grid-template-columns:1fr}.programme-card--featured{transform:none}.rates-expertise-grid{grid-template-columns:1fr;gap:32px}.rates-section-heading{align-items:start}.consultation-card{grid-template-columns:1fr}.consultation-price{width:100%}}
+@media(max-width:800px){.header .brand-signature{height:64px}.header .brand-signature .ayu-brand-logo img{width:126px}}
+@media(max-width:600px){.rates-page .container{width:calc(100% - 40px)}.rates-page h1,.rates-page h2,.rates-page p{overflow-wrap:break-word}.rates-header{height:78px}.rates-header .ayu-brand-logo img{width:120px}.rates-header-actions{gap:14px}.rates-header-actions a{font-size:0}.rates-header-actions svg{width:20px;height:20px}.rates-hero-inner{min-height:470px;padding-top:55px;padding-bottom:60px}.rates-hero h1{font-size:clamp(42px,12vw,50px)}.rates-hero>div>p{font-size:15px}.rates-expertise,.rates-programmes,.consultation-section,.rates-next-step{padding:65px 0}.rates-section-heading,.rates-next-step-inner{display:block}.rates-section-heading p{margin-top:14px}.rates-chips span{max-width:100%}.programme-card{min-width:0;padding:27px 22px}.consultation-card{padding:30px 24px}.consultation-card h2{font-size:32px}.rates-next-step .primary-button{margin-top:24px}.rates-footer-inner{flex-wrap:wrap}.rates-footer-inner>a:last-child{margin-left:0;width:100%}}
+
+/* Standalone portfolio contact */
+.contact-section{padding:105px 0;background:#fcf9f2}
+.contact-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:80px;align-items:start}
+.contact-intro h2{font-family:'Playfair Display',Georgia,serif;font-size:clamp(40px,4.5vw,59px);font-weight:500;line-height:1.12;letter-spacing:-1.2px;margin:16px 0 22px;color:#303923}
+.contact-intro>p{font-size:15px;line-height:1.85;color:#6a715e;max-width:470px}
+.contact-details{display:grid;gap:12px;margin-top:34px}
+.contact-details>a,.contact-details>div{display:flex;align-items:center;gap:14px;color:#424b35;padding:14px 0;border-bottom:1px solid #e5ddcf;font-size:14px;font-weight:700}
+.contact-details svg{color:#ac633b;flex:none}
+.contact-details span{display:flex;flex-direction:column;gap:3px}
+.contact-details small{color:#8a8d7a;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.contact-form{background:#fff;border:1px solid #e5ddcf;border-radius:20px;padding:32px;box-shadow:0 18px 55px rgba(56,61,41,.08)}
+.contact-form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact-form label{display:grid;gap:8px;margin-bottom:17px;color:#46503a;font-size:12px;font-weight:800}
+.contact-form input,.contact-form select,.contact-form textarea{width:100%;border:1px solid #d7d3c7;border-radius:9px;background:#fcfbf7;color:#303923;padding:13px 14px;font:500 14px 'DM Sans',sans-serif;outline:none}
+.contact-form textarea{resize:vertical;min-height:130px}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{border-color:#a96139;box-shadow:0 0 0 3px rgba(169,97,57,.12)}
+.contact-submit{display:inline-flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:8px;background:#414f2c;color:#fff;padding:15px 20px;font-weight:800;cursor:pointer}
+.contact-submit:hover{background:#a85f36}.contact-submit:disabled{background:#a5a797;cursor:not-allowed}
+.contact-privacy{color:#878a79;font-size:11px;line-height:1.55;margin:14px 0 0;max-width:530px}
+.contact-status{background:#f1eadf;color:#725039;border-radius:8px;padding:11px 13px;font-size:12px;margin:14px 0 0}
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;gap:42px}}
+@media(max-width:800px){.header-contact{margin-left:auto}.header .nav{margin-left:0}}
+@media(max-width:540px){.header-contact{display:none}.contact-section{padding:70px 0}.contact-form{padding:24px 20px}.contact-form-row{grid-template-columns:1fr;gap:0}}
