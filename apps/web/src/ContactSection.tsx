@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 
 const contactEmail = (import.meta.env.VITE_CONTACT_EMAIL || '').trim();
 const contactPhone = (import.meta.env.VITE_CONTACT_PHONE || '').trim();
@@ -35,7 +35,7 @@ export function ContactSection() {
       <div className="contact-form-row"><label>Full name<input name="name" type="text" autoComplete="name" maxLength={100} required /></label><label>Email address<input name="email" type="email" autoComplete="email" maxLength={160} required /></label></div>
       <div className="contact-form-row"><label>Phone number<input name="phone" type="tel" autoComplete="tel" maxLength={30} /></label><label>Interested in<select name="programme" defaultValue="Single consultation"><option>Single consultation</option><option>3-Month Programme</option><option>6-Month Programme</option><option>6-Month Intensive</option><option>Not sure yet</option></select></label></div>
       <label>How can Shruti help?<textarea name="message" rows={5} maxLength={2000} required /></label>
-      <button className="contact-submit" type="submit" disabled={!contactEmail}>Prepare email <ArrowRight size={18}/></button>
+      <button className="contact-submit" type="submit" disabled={!contactEmail}>Prepare email</button>
       <p className="contact-privacy">Your details are not stored by this website. The final email is sent only when you approve it in your email application.</p>{status && <p className="contact-status" role="status">{status}</p>}
     </form>
   </div></section>;
