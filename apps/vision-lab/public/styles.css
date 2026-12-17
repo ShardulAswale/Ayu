@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --ink: #18221d;
+  --muted: #66716b;
+  --paper: #f8f6ef;
+  --card: #fffefa;
+  --line: #d9ded8;
+  --green: #176b52;
+  --green-dark: #0f4f3c;
+  --amber: #9a5d0b;
+  --red: #a13b34;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+header, main { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+header { display: flex; justify-content: space-between; gap: 24px; align-items: start; padding: 44px 0 26px; }
+h1 { margin: 3px 0 10px; font-size: clamp(2rem, 5vw, 3.6rem); letter-spacing: -0.04em; }
+h2 { margin: 0 0 6px; font-size: 1.25rem; }
+p { color: var(--muted); }
+.eyebrow { margin: 0; color: var(--green); font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
+.lede { max-width: 720px; font-size: 1.05rem; margin: 0; }
+.privacy { white-space: nowrap; background: #e3f2eb; color: var(--green-dark); padding: 8px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+main { display: grid; gap: 18px; padding-bottom: 48px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 12px 34px rgba(28, 50, 39, 0.06); }
+.upload-panel { display: grid; grid-template-columns: 1fr 320px; gap: 26px; align-items: center; }
+.preview-shell { min-height: 210px; border-radius: 14px; background: #e8ece7; display: grid; place-items: center; overflow: hidden; color: var(--muted); }
+.preview-shell img { width: 100%; max-height: 310px; object-fit: contain; }
+.section-heading, .card-heading, .match-row, .actions { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 14px; }
+button, input, select { font: inherit; }
+button { border: 0; border-radius: 9px; padding: 10px 14px; background: var(--green); color: white; cursor: pointer; font-weight: 700; }
+button:hover:not(:disabled) { background: var(--green-dark); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.secondary { color: var(--green-dark); background: #edf3ef; border: 1px solid #cddbd3; }
+button.danger { color: var(--red); background: transparent; padding: 5px; }
+input[type="file"] { max-width: 100%; }
+input[type="text"], input[type="number"], select { width: 100%; border: 1px solid #bdc7c1; border-radius: 8px; padding: 9px 10px; background: white; color: var(--ink); }
+label { display: grid; gap: 6px; color: #46514b; font-size: 0.86rem; font-weight: 700; }
+.items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; margin-top: 18px; }
+.food-card { border: 1px solid var(--line); padding: 16px; border-radius: 13px; display: grid; gap: 13px; align-content: start; }
+.item-number { font-weight: 800; }
+.badge { display: inline-block; margin-left: 7px; padding: 3px 7px; background: #eef1ee; border-radius: 999px; color: #56625b; font-size: 0.7rem; }
+.alternatives { display: flex; flex-wrap: wrap; gap: 6px; }
+.alternatives button { padding: 5px 8px; font-size: 0.75rem; }
+.match-row { align-items: end; }
+.match-row label { flex: 1; }
+.portion-editor { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.portion-editor .wide { grid-column: 1 / -1; }
+.match-note { margin: 0; min-height: 1.2em; font-size: 0.8rem; }
+.nutrition-output { margin-top: 17px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; }
+th, td { text-align: right; padding: 10px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+tfoot { font-weight: 800; }
+.coverage { font-weight: 700; color: var(--amber); }
+.empty { text-align: center; padding: 20px; }
+.error { color: var(--red); font-weight: 700; }
+
+@media (max-width: 760px) {
+  header, .section-heading { align-items: stretch; flex-direction: column; }
+  .upload-panel { grid-template-columns: 1fr; }
+  .preview-shell { min-height: 180px; }
+  .match-row { align-items: stretch; flex-direction: column; }
+}

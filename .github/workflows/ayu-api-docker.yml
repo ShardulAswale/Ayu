@@ -1,12 +1,15 @@
-
-name: Ayu API Docker
+name: Ayu API multi-architecture image
 
 on:
   push:
     branches: [dev]
     paths:
-      - .github/workflows/ayu-api-docker.yml
+      - package.json
+      - package-lock.json
+      - tsconfig.base.json
       - apps/api/**
+      - .dockerignore
+      - .github/workflows/ayu-api-docker.yml
   workflow_dispatch:
 
 permissions:
@@ -15,23 +18,79 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: dev
-
       - uses: docker/setup-buildx-action@v3
-
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
       - uses: docker/build-push-action@v6
         with:
-          context: ./apps/api
-          platforms: linux/amd64
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/${{ matrix.arch }}
           push: true
-          tags: ghcr.io/shardulaswale/ayu-api:dev
+          tags: ghcr.io/shardulaswale/ayu-api:${{ github.sha }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=api-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=api-${{ matrix.arch }}
+      - name: Smoke-test native modules and health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="ghcr.io/shardulaswale/ayu-api:${GITHUB_SHA}-${{ matrix.arch }}"
+          docker pull "$image"
+          docker run --rm "$image" node -e "require('argon2'); require('sharp'); require('./dist/app.module.js')"
+          docker network create ayu-smoke
+          docker run -d --name ayu-mongo --network ayu-smoke mongo:7
+          docker run -d --name ayu-api --network ayu-smoke -p 127.0.0.1:3000:3000 \
+            -e NODE_ENV=production \
+            -e PROXY_MODE=direct \
+            -e MONGODB_URI=mongodb://ayu-mongo:27017/Ayu \
+            -e SESSION_SECRET=ci-session-secret-with-at-least-32-characters \
+            -e AUTH_PASSWORD_PEPPER=ci-password-pepper-with-at-least-32-characters \
+            -e MFA_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+            "$image"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3000/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs ayu-api
+          exit 1
+      - if: always()
+        run: docker rm -f ayu-api ayu-mongo >/dev/null 2>&1 || true
+
+  manifest:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish immutable and dev manifests
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/shardulaswale/ayu-api:${GITHUB_SHA} \
+            -t ghcr.io/shardulaswale/ayu-api:dev \
+            ghcr.io/shardulaswale/ayu-api:${GITHUB_SHA}-amd64 \
+            ghcr.io/shardulaswale/ayu-api:${GITHUB_SHA}-arm64
+      - name: Scan final image
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: ghcr.io/shardulaswale/ayu-api:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'

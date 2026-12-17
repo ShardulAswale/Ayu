@@ -1,0 +1,41 @@
+{
+  "dataset": "ayu-local-multi-food-feasibility",
+  "images": [
+    {
+      "imagePath": "images/example-thali.webp",
+      "groundTruth": [
+        {
+          "name": "chapati",
+          "acceptedSynonyms": ["roti", "phulka"],
+          "expectedRecordId": "fixture-food-chapati"
+        },
+        {
+          "name": "yellow dal",
+          "acceptedSynonyms": ["dal", "lentil curry"],
+          "expectedRecordId": "fixture-recipe-yellow-dal"
+        },
+        {
+          "name": "cooked white rice",
+          "acceptedSynonyms": ["rice", "steamed rice"],
+          "expectedRecordId": "fixture-food-cooked-rice",
+          "recordType": "food",
+          "portion": { "unit": "grams", "amount": 150 },
+          "expectedNutrients": {
+            "calories": 195,
+            "protein": 4.05,
+            "carbs": 42.3,
+            "fat": 0.45,
+            "fiber": 0.6
+          }
+        }
+      ],
+      "corrections": [
+        {
+          "type": "rename",
+          "observationName": "lentils",
+          "correctedName": "yellow dal"
+        }
+      ]
+    }
+  ]
+}

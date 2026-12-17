@@ -11,7 +11,8 @@
     "test:routing": "node --test tests/role-routing.test.mjs",
     "test:recipes": "node --test tests/recipe-format.test.mjs",
     "test:catalogue": "node --test tests/catalogue-format.test.mjs",
-    "test:auth": "node --test tests/single-flight.test.mjs"
+    "test:auth": "node --test tests/single-flight.test.mjs",
+    "test": "npm run test:routing && npm run test:recipes && npm run test:catalogue && npm run test:auth"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -23,7 +24,7 @@
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^5.4.11",
-    "typescript": "~5.6.3",
+    "typescript": "~5.9.3",
     "vite-plugin-pwa": "^0.21.1"
   }
 }

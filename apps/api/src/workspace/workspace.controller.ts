@@ -15,6 +15,8 @@ import { CsrfGuard } from '../auth/csrf.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { User, UserRole } from '../auth/user.schema';
+import { RecentAuthGuard } from '../auth/recent-auth.guard';
+import { MfaStepUpGuard } from '../auth/mfa.guard';
 import {
   AppointmentDto, AppointmentEditDto, AssignmentDto, ClinicalNoteDto, CreatePatientInviteDto, PatientStatusDto, PatientProfileDto, PatientMessageDto, FoodEntryDto, LayoutDto, PlanEditDto,
   PlanEntryDto, ProgressDto, RecipeDto,
@@ -171,7 +173,7 @@ export class WorkspaceController {
   @ApiSecurity('csrf')
   @Patch('patients/:id/status')
   @Roles('admin')
-  @UseGuards(CsrfGuard)
+  @UseGuards(CsrfGuard, RecentAuthGuard, MfaStepUpGuard)
   async setPatientStatus(@Param('id') id: string, @Body() dto: PatientStatusDto) {
     const result = await this.users.updateOne(
       { _id: this.validId(id), role: 'patient', deletedAt: { $exists: false } },
@@ -184,7 +186,7 @@ export class WorkspaceController {
   @ApiSecurity('csrf')
   @Delete('patients/:id')
   @Roles('admin')
-  @UseGuards(CsrfGuard)
+  @UseGuards(CsrfGuard, RecentAuthGuard, MfaStepUpGuard)
   async deletePatient(@Param('id') id: string) {
     // Soft delete: preserve clinical records until a separately authorised retention/deletion workflow is implemented.
     const result = await this.users.updateOne(
@@ -252,7 +254,7 @@ export class WorkspaceController {
   @ApiSecurity('csrf')
   @Post('assignments')
   @Roles('admin')
-  @UseGuards(CsrfGuard)
+  @UseGuards(CsrfGuard, RecentAuthGuard, MfaStepUpGuard)
   async assign(@Body() dto: AssignmentDto, @Req() req: Request) {
     await this.patientId(req, dto.patientId);
     const clinician = await this.users.findOne({
@@ -455,7 +457,8 @@ export class WorkspaceController {
       _id: this.validId(id), patientId: oid(req.session.userId!),
     });
     if (!deleted) throw new NotFoundException('Food entry not found');
-    if (deleted.imageId) await this.images.remove(deleted.imageId);
+    const storedImage = this.images.referenceForEntry(deleted);
+    if (storedImage) await this.images.remove(storedImage);
     return { ok: true };
   }
 

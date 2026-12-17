@@ -38,7 +38,7 @@ function fakeAuth({ expired = false } = {}) {
   };
   const hashes = { hash: async () => { hashCalls++; return 'argon-hash-for-test'; } };
   const connection = { db: { collection: name => name === 'AccountTokens' ? tokens : audit } };
-  return { controller: new AuthController(users, hashes, {}, connection),
+  return { controller: new AuthController(users, hashes, {}, {}, connection),
     get used() { return used; }, get activated() { return activated; }, get hashCalls() { return hashCalls; } };
 }
 

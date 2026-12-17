@@ -6,3 +6,8 @@ dist/
 .DS_Store
 *.log
 coverage/
+*.tsbuildinfo
+
+# Private Vision Lab evaluation inputs and generated reports
+apps/vision-lab/evaluation/images/
+apps/vision-lab/evaluation/outputs/

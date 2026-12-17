@@ -54,7 +54,7 @@ test('the roles guard rejects a patient impersonating a dietitian', async () => 
     findById: () => query({ active: true, role: 'patient', sessionVersion: 1 }),
   };
   const reflector = { getAllAndOverride: () => ['dietitian'] };
-  const guard = new RolesGuard(reflector, users);
+  const guard = new RolesGuard(reflector, users, { get: () => 'false' });
   const context = {
     getHandler: () => ({}), getClass: () => ({}),
     switchToHttp: () => ({ getRequest: () => req }),

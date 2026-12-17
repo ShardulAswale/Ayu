@@ -1,0 +1,20 @@
+{
+  "name": "@ayu/vision-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "worker": "node src/ayu-worker.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
+  },
+  "dependencies": {
+    "mongodb": "7.10.0",
+    "sharp": "0.35.5"
+  }
+}

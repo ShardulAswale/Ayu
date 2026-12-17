@@ -2,8 +2,7 @@ import { BadRequestException, ConflictException, Controller, Delete, ForbiddenEx
   Param, Post, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiCookieAuth, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import { Connection, Model } from 'mongoose';
-import { ObjectId } from 'mongodb';
+import { Connection, Model, Types } from 'mongoose';
 import { Request, Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
@@ -16,7 +15,7 @@ import { MAX_RAW_IMAGE_BYTES, MealImageService } from './meal-image.service';
 type MealUpload = { buffer: Buffer; size: number; mimetype: string };
 const toOid = (id: string) => {
   if (!/^[a-f0-9]{24}$/i.test(id)) throw new BadRequestException('Invalid entry ID');
-  return new ObjectId(id);
+  return new Types.ObjectId(id);
 };
 
 @Controller('workspace/entries')
@@ -36,17 +35,17 @@ export class MealImageController {
     if (!caller) throw new ForbiddenException();
     const patientId = String(entry.patientId);
     const patient = await this.users.findOne({
-      _id: new ObjectId(patientId), role: 'patient', active:true, deletedAt: { $exists: false },
+      _id: new Types.ObjectId(patientId), role: 'patient', active:true, deletedAt: { $exists: false },
     }).select('_id').lean();
     if (!patient) throw new NotFoundException('Patient unavailable');
     if (caller.role === 'patient' && String(caller._id) !== patientId) throw new ForbiddenException();
     if (caller.role === 'dietitian') {
       const assignment = await this.connection.db!.collection('PatientAssignments').findOne({
-        patientId: new ObjectId(patientId), dietitianId: new ObjectId(String(caller._id)),
+        patientId: new Types.ObjectId(patientId), dietitianId: new Types.ObjectId(String(caller._id)),
       });
       if (!assignment) throw new ForbiddenException('Not assigned to this patient');
     }
-    return { entry, caller, patientId: new ObjectId(patientId) };
+    return { entry, caller, patientId: new Types.ObjectId(patientId) };
   }
 
   @ApiSecurity('csrf')
@@ -62,15 +61,22 @@ export class MealImageController {
     const { entry, caller, patientId } = await this.authorised(req,id);
     if (!file || !file.buffer) throw new BadRequestException('Select a JPEG, PNG or WebP image');
     const clean = await this.images.sanitise(file.buffer);
-    const imageId = await this.images.save(clean, patientId, entry._id);
+    const storedImage = await this.images.save(clean, patientId, entry._id);
+    const previousImage = this.images.referenceForEntry(entry);
+    const currentImageCondition = entry.imageStorage
+      ? { 'imageStorage.provider': entry.imageStorage.provider, 'imageStorage.key': entry.imageStorage.key }
+      : entry.imageId ? { imageId: entry.imageId }
+      : { imageId: { $exists: false }, imageStorage: { $exists: false } };
     try {
       const result = await this.connection.db!.collection('FoodEntries').updateOne({
-        _id: entry._id, patientId,
-        ...(entry.imageId ? { imageId:entry.imageId } : { imageId:{$exists:false} }),
-      }, { $set: { imageId, imageUpdatedAt: new Date(), imageOrigin:'patient' } });
+        _id: entry._id, patientId, ...currentImageCondition,
+      }, {
+        $set: { imageStorage: storedImage, imageUpdatedAt: new Date(), imageOrigin:'patient' },
+        $unset: { imageId: '' },
+      });
       if (!result.matchedCount) throw new ConflictException('The entry or photo changed; reload and retry');
-    } catch (error) { await this.images.remove(imageId); throw error; }
-    if (entry.imageId) await this.images.remove(entry.imageId);
+    } catch (error) { await this.images.remove(storedImage); throw error; }
+    if (previousImage) await this.images.remove(previousImage);
     // No source filename or EXIF metadata is retained in the DB or the returned body.
     return { uploaded: true };
   }
@@ -78,8 +84,9 @@ export class MealImageController {
   @Get(':id/image')
   async download(@Req() req: Request, @Param('id') id: string, @Res() res: Response) {
     const { entry } = await this.authorised(req,id);
-    if (!entry.imageId) throw new NotFoundException('No image recorded');
-    const bytes = await this.images.read(entry.imageId);
+    const image = this.images.referenceForEntry(entry);
+    if (!image) throw new NotFoundException('No image recorded');
+    const bytes = await this.images.read(image);
     res.set('Content-Type','image/webp');
     res.set('Cache-Control','private, no-store, max-age=0');
     res.set('X-Content-Type-Options','nosniff');
@@ -93,12 +100,16 @@ export class MealImageController {
   @UseGuards(CsrfGuard)
   async remove(@Req() req: Request, @Param('id') id: string) {
     const { entry, patientId } = await this.authorised(req,id);
-    if (!entry.imageId) return { ok:true };
+    const image = this.images.referenceForEntry(entry);
+    if (!image) return { ok:true };
+    const currentImageCondition = entry.imageStorage
+      ? { 'imageStorage.provider': entry.imageStorage.provider, 'imageStorage.key': entry.imageStorage.key }
+      : { imageId: entry.imageId };
     const result = await this.connection.db!.collection('FoodEntries').updateOne({
-      _id:entry._id, patientId, imageId:entry.imageId,
-    }, { $unset:{ imageId: '' }, $set: { imageUpdatedAt:new Date() } });
+      _id:entry._id, patientId, ...currentImageCondition,
+    }, { $unset:{ imageId: '', imageStorage: '' }, $set: { imageUpdatedAt:new Date() } });
     if (!result.matchedCount) throw new ConflictException('Photo changed; reload and retry');
-    await this.images.remove(entry.imageId);
+    await this.images.remove(image);
     return { ok:true };
   }
 
@@ -109,8 +120,9 @@ export class MealImageController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async recognise(@Req() req: Request, @Param('id') id: string) {
     const { entry } = await this.authorised(req,id);
-    if (!entry.imageId) throw new BadRequestException('Upload an image before recognition');
-    const image = await this.images.read(entry.imageId);
+    const storedImage = this.images.referenceForEntry(entry);
+    if (!storedImage) throw new BadRequestException('Upload an image before recognition');
+    const image = await this.images.read(storedImage);
     const candidates = await this.images.recognise(image);
     // Suggestions only. No automatic nutrient computation or changes to diary entries.
     return { candidates, requiresConfirmation:true };

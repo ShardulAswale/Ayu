@@ -70,7 +70,11 @@ dev
           └── pull request and merge back to dev
 ```
 
-For the current phase, do **not** promote changes to `main`, `test` or `prod`. Deploy only from `dev`, with CI success required. The static development preview is deployed to GitHub Pages by `.github/workflows/deploy-dev-pages.yml` on every push to `dev`. Configure GitHub Settings → Pages → Build and deployment → Source: GitHub Actions. The initial `site/index.html` is only a placeholder; replace it with the built frontend when the application is implemented. GitHub Pages cannot run the API, MongoDB, or server-side/local AI inference.
+For the current phase, do **not** promote changes to `main`, `test` or `prod`.
+Deploy only from `dev`, with CI success required. The frontend is built for the
+Cloudflare Worker described below; there is no second GitHub Pages deployment
+path. The API, database, and local AI worker are never bundled into static
+assets.
 
 ---
 
@@ -115,9 +119,55 @@ Planned capability areas include:
 
 Architecture and implementation decisions will evolve through feature-level SDLC work.
 
+## Repository and local checks
+
+This is one npm-workspace repository with one root lockfile. Dependency
+boundaries remain per application; do not run separate installs under each
+app.
+
+```powershell
+npm ci
+npm run check
+npm run dev:api
+npm run dev:web
+```
+
+The workspaces are `apps/api`, `apps/web`, `apps/vision-lab`,
+`apps/edge-worker`, and `packages/domain`. The API container installs only its
+production workspace dependencies, so React, Vite, and Vision Lab tooling are
+not shipped to OCI.
+
+Repeatable fictional records for full role and workflow testing are documented
+in [docs/synthetic-data.md](docs/synthetic-data.md). The guarded seed command
+only replaces its reserved fixture IDs and must never be used for real patients.
+
+## Current test architecture
+
+```text
+browser
+  -> Cloudflare Worker (static app and /api/* same-origin proxy)
+  -> HTTPS DuckDNS origin
+  -> Nginx origin-secret check and rate limit
+  -> NestJS on 127.0.0.1:3000
+  -> MongoDB Atlas (structured test data)
+  -> private OCI Object Storage or legacy GridFS (sanitised meal photos)
+```
+
+This is a synthetic-data test architecture. OCI, DuckDNS, and Cloudflare are
+not modified automatically by this repository. Deployment steps and required
+secrets are documented in [deploy/README.md](deploy/README.md).
+
+## Local multi-food Vision Lab
+
+The isolated feasibility trial is in [apps/vision-lab](apps/vision-lab/README.md).
+Its browser lab runs against local Ollama and fixture catalogue data without
+starting the Ayu frontend or API. The same workspace also includes an optional
+outbound-only worker which pulls authorised recognition jobs from Ayu, runs
+the local model, and returns observations without opening a home-network port.
+
 ## Cloudflare development deployment
 
-The development frontend is in `apps/web` on the `dev` branch. Cloudflare builds should use the `dev` branch, install dependencies in `apps/web`, and publish `apps/web/dist`. The NestJS API and database are not part of this static frontend deployment.
+The development frontend is in `apps/web` on the `dev` branch. Cloudflare builds should use the `dev` branch, run `npm ci` once at the repository root, build the `@ayu/web` workspace, and publish `apps/web/dist`. The NestJS API and database are not part of this static frontend deployment.
 
 ### Cloudflare Workers application routes
 
@@ -128,13 +178,22 @@ The Cloudflare deployment serves the same React application for all browser path
 - `/admin` — legacy redirect to `/login`; existing `/#login` and `/#dashboard` bookmarks remain accepted.
 - `/` — public landing page with a single Log in link and informational Sign up page.
 
-Build with `VITE_API_URL=https://ayu-sdli.onrender.com` set in the frontend build environment, then deploy from the repository root with `npx wrangler deploy --config wrangler.jsonc`. Verify that direct navigation and page refresh on both paths return the React app (not a 404). The frontend chooses the dashboard from the authenticated role returned by `/auth/me` and `/auth/login`, never from an email or user-selected role. Dashboard paths are UI routing only, **not** authorization for protected resources. Every future staff/patient API endpoint must enforce its own server-side role and resource-access policies. Signup is not enabled.
+Build the web workspace, set the Worker's `API_ORIGIN` to the HTTPS DuckDNS
+origin, and provision `AYU_ORIGIN_SECRET` with `wrangler secret put`; never put
+the secret in source control. The browser uses the default same-origin `/api`
+path, so production does not need `VITE_API_URL` or cross-site cookies. Deploy
+from the repository root with `npx wrangler deploy --config wrangler.jsonc`.
+Verify direct navigation and refresh, login in Safari/Firefox, CSRF rejection,
+and that the DuckDNS origin rejects requests without the origin secret. The
+frontend chooses the dashboard from the authenticated role returned by the
+API, but every endpoint still enforces server-side role and resource access.
+Signup is not enabled.
 
 ## API documentation (Swagger/OpenAPI)
 
 The NestJS API serves Swagger UI at `/api/docs` and an OpenAPI JSON document at `/api/docs-json`.
 
-- **Local development:** Start the API with `npm install && npm run dev` in `apps/api`, then open `http://localhost:3000/api/docs`.
+- **Local development:** Run `npm ci` once at the repository root, start the API with `npm run dev:api`, then open `http://localhost:3000/api/docs`.
 - **Production:** The documentation endpoints are **disabled by default**. Set `SWAGGER_ENABLED=true` on the API service to opt in explicitly. This exposes API metadata publicly; do not enable on a sensitive deployment without appropriate access controls.
 - Set `SWAGGER_ENABLED=false` to disable the documentation in any environment.
 

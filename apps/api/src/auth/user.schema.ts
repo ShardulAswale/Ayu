@@ -23,6 +23,18 @@ export class User {
 
   @Prop({ default: 0 })
   sessionVersion!: number;
+
+  @Prop({ default: false })
+  mfaEnabled!: boolean;
+
+  @Prop({ select: false })
+  mfaSecretEncrypted?: string;
+
+  @Prop({ type: [String], select: false, default: [] })
+  mfaRecoveryCodeHashes!: string[];
+
+  @Prop({ default: -1, select: false })
+  mfaLastCounter!: number;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

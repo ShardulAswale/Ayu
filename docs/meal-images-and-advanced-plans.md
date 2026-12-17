@@ -7,17 +7,37 @@ This change supplies executable groundwork, not clinical production sign-off. It
 1. A patient creates a food diary entry. Images belong to existing entries, not unsaved forms.
 2. In the browser, the selected JPEG/PNG/WebP (maximum 5 MB) is decoded and re-encoded to WebP at up to 1,024 pixels, stripping browser-side EXIF/GPS metadata.
 3. The same transformation is independently enforced on the API using **Sharp**, validating actual content rather than trusting the filename/MIME. The server caps input bytes (5 MB), pixels (20 million) and stored WebP bytes (2 MB).
-4. Sanitised WebP bytes are stored in MongoDB Atlas private GridFS bucket `PrivateMealImages` with patient and entry references; no public URL or raw original photo is stored.
+4. Sanitised WebP bytes go through `MealImageStore`. `gridfs` preserves existing records; `oci` stores new objects in one private Object Storage bucket using an OCI instance principal; `memory` is test-only and is rejected in production. No public or pre-signed URL is generated.
 5. Access to the photo requires an authenticated session and checks the entry's patient owner or the clinician's patient assignment. Admins can view a patient's image. Upload, replace, deletion and local recognition requests require patient ownership and CSRF.
 6. The image is served with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`; client uses an authenticated Blob URL which is revoked when the component unmounts.
-7. Deleting a meal entry deletes the linked GridFS file. **Soft-deleting a patient does not erase clinical records or photos**; clinician-approved retention/erasure controls are still required.
+7. Upload writes the object before conditionally attaching its random UUID key to MongoDB. A lost update deletes the new orphan immediately. Deleting an entry deletes its linked object. A bounded reconciliation job marks unreferenced OCI objects and deletes them only after a second scan and grace period. **Soft-deleting a patient does not erase clinical records or photos**; clinician-approved retention/erasure controls are still required.
 
-**Storage caveat:** Atlas is cloud-based private storage, *not on-device storage*. Image bytes leave the patient's device to reach the configured Ayu backend. Review region, encryption keys, processor terms, backups and legal basis before storing actual patient photographs.
+**Storage caveat:** OCI Object Storage and Atlas GridFS are private cloud storage,
+not on-device storage. The bucket is capacity, not a backup: it shares the OCI
+tenancy with the VM. Review the tenancy's current free quotas, region,
+encryption, retention, processor terms, backups and legal basis before storing
+actual patient photographs. API access remains authorised and `no-store`, so
+each view consumes an object GET in OCI mode.
 
-### Recognition connector contract (disabled by default)
-The API will only call a service configured via `AYU_LOCAL_VISION_URL` when it points to loopback (`http://127.0.0.1:<port>/...`, `http://localhost:<port>/...` or IPv6 loopback). It **never** sends images to a third-party recognition service or accepts a URL supplied by the patient. The HTTP request is a POST containing sanitized `image/webp` bytes. It times out after 8 seconds and forbids redirects.
+### Recognition contracts (local only by default)
 
-The model response must be small (at most 16 KB) JSON:
+The existing synchronous single-food connector remains available for backward
+compatibility and still accepts only a configured loopback service. New
+multi-food recognition uses an asynchronous `AiJobs` flow:
+
+1. An authenticated patient creates a job for their own diary entry.
+2. A scoped worker token claims the oldest job under a short lease.
+3. The worker downloads only the sanitised WebP; no patient ID or diary fields
+   are included.
+4. Local Ollama returns visual observations only.
+5. The API generates observation IDs, maps labels to actual catalogue records,
+   and exposes results to the authorised patient.
+
+The home worker makes outbound HTTPS requests and opens no inbound port. Worker
+secrets are stored as hashes on the API. There is no implicit cloud fallback.
+Expired jobs return a manual-entry-required state.
+
+The legacy model response remains small JSON:
 ```json
 {
   "candidates": [
@@ -26,9 +46,18 @@ The model response must be small (at most 16 KB) JSON:
   ]
 }
 ```
-Only 0–1 scores and <=120-character labels are accepted, at most five suggestions. The user must explicitly choose a label; calorie estimates, health conclusions and ingredient quantities are never generated from recognition output.
+The v2 result keeps distinct foods separate and accepts names, up to three
+alternatives, uncertainty, optional score, coarse location, and optional visible
+count. Neither contract accepts model-supplied catalogue IDs, calorie estimates,
+health conclusions, ingredient quantities, or portion weights. The API reloads
+catalogue records and the user confirms portions before deterministic nutrition.
 
-**Required later:** choose/test a properly licensed Indian-food-aware recognition model; deploy it on the same trusted host (loopback) with resources and CPU/GPU limits, model version tracking, inference logs without images, dataset bias evaluation, accuracy thresholds, and clinically reviewed failure handling. Until this service is configured the UI reports that local recognition is unavailable; users can log foods manually.
+The current trial model is `qwen3-vl:4b-instruct-q4_K_M` through loopback
+Ollama. It must meet the documented private benchmark and licence review before
+real-patient use. The independent Vision Lab remains the full correction,
+matching, portion, and nutrition feasibility surface; the deployed diary UI
+currently exposes asynchronous multi-item observations but still keeps manual
+food logging as the authoritative fallback.
 
 ### Advanced weekly plan workflows
 - Dietitians/admins can save up to 28 recommendations from the current week as a practitioner-owned template.
@@ -39,7 +68,8 @@ Only 0–1 scores and <=120-character labels are accepted, at most five suggesti
 - Date/time scheduling is currently explicit **UTC**; patient-facing local time zones and daylight-saving time-aware recurrence remain future work.
 
 ### Mandatory review gates
-- Run `npm --prefix apps/api run db:meal-plan-indexes` only after reviewing Atlas credentials and indexes.
+- Run `npm run db:meal-plan-indexes` only after reviewing Atlas credentials and indexes.
+- Run `npm run storage:reconcile` first in report-only conditions and inspect the missing-reference report before allowing OCI deletion.
 - Verify private read/write/delete and cross-patient access restrictions in a seeded *test* database.
 - Verify file-size limits, spoofed MIME, SVG/polyglots, decompression bombs, GPS EXIF stripping, concurrent replace/delete races, orphan cleanup, and safe download headers.
 - Review sharp/libvips advisories and refuse release if `npm audit --omit=dev --audit-level=high` fails.
@@ -48,4 +78,10 @@ Only 0–1 scores and <=120-character labels are accepted, at most five suggesti
 - Run authenticated OWASP ZAP testing **only in staging using synthetic patients**, after merging and deploying a reviewed build.
 
 ## Deferred improvements
-A quota for stored images per user, secure anti-malware processing where needed, attachment retention/erasure process, request-wide content limits, transactional upserts for concurrent plan batches, historical snapshots for deleted plans, API pagination, and patient-local time-zone plan scheduling are not yet production hardened.
+A quota for stored images per user, OCI request/capacity alerts, a separately
+tested off-tenancy backup, secure anti-malware processing where needed,
+attachment retention/erasure workflows, API pagination, and patient-local
+time-zone plan scheduling are not yet production hardened. The deterministic
+generator cleans up its own batch after insertion failure, but database
+transactions and idempotency keys remain required before concurrent production
+batch generation.

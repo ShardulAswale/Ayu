@@ -7,6 +7,7 @@ const sharp = require('sharp');
 const { ObjectId } = require('mongodb');
 const { MealImageService, imageSignature } = require('../dist/workspace/meal-image.service.js');
 const { MealImageController } = require('../dist/workspace/meal-image.controller.js');
+const { InMemoryMealImageStore, createMealImageStore } = require('../dist/workspace/meal-image.store.js');
 
 const owner = '507f1f77bcf86cd799439011';
 const other = '507f1f77bcf86cd799439012';
@@ -84,15 +85,32 @@ test('concurrent upload conflict removes the unreferenced new GridFS image',asyn
     findById:()=>query({_id:new ObjectId(owner),role:'patient'}),
     findOne:()=>query({_id:new ObjectId(owner),role:'patient',active:true}),
   };
-  const imageId=new ObjectId();
+  const storedImage={provider:'gridfs',key:String(new ObjectId()),size:4,sha256:'abc'};
   const imageService={
     sanitise:async()=>Buffer.from('safe'),
-    save:async()=>imageId,
-    remove:async id=>removed.push(String(id)),
+    save:async()=>storedImage,
+    referenceForEntry:()=>null,
+    remove:async item=>removed.push(item.key),
   };
   const c=new MealImageController(connection,users,imageService);
   await assert.rejects(()=>c.upload({session:{userId:owner}},entryId,{
     buffer:Buffer.from([255,216,255]),size:3,mimetype:'image/jpeg',
   }),{name:'ConflictException'});
-  assert.deepEqual(removed,[String(imageId)]);
+  assert.deepEqual(removed,[storedImage.key]);
+});
+
+test('in-memory store copies bytes and removes objects for deterministic tests', async () => {
+  const store = new InMemoryMealImageStore();
+  const bytes = Buffer.from('sanitised-webp');
+  const saved = await store.save(bytes, new ObjectId(owner), new ObjectId(entryId));
+  assert.equal(saved.provider, 'memory');
+  assert.deepEqual(await store.read(saved), bytes);
+  await store.remove(saved);
+  await assert.rejects(() => store.read(saved), /not found/);
+});
+
+test('memory image storage is forbidden in production', async () => {
+  await assert.rejects(() => createMealImageStore({
+    get: key => ({ MEAL_IMAGE_STORE: 'memory', NODE_ENV: 'production' })[key],
+  }, {}), /unsafe/);
 });

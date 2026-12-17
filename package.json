@@ -1,0 +1,35 @@
+{
+  "name": "ayu",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/domain",
+    "apps/api",
+    "apps/web",
+    "apps/vision-lab",
+    "apps/edge-worker"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev:api": "npm run dev --workspace @ayu/api",
+    "dev:web": "npm run dev --workspace @ayu/web",
+    "dev:vision": "npm run dev --workspace @ayu/vision-lab",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run build && npm test",
+    "audit:production": "npm audit --omit=dev --audit-level=high",
+    "db:indexes": "npm run db:indexes --workspace @ayu/api",
+    "db:meal-plan-indexes": "npm run db:meal-plan-indexes --workspace @ayu/api",
+    "db:seed-synthetic": "npm run db:seed-synthetic --workspace @ayu/api",
+    "db:clean-synthetic": "npm run db:clean-synthetic --workspace @ayu/api",
+    "evaluate:vision": "npm run evaluate --workspace @ayu/vision-lab",
+    "vision:worker": "npm run worker --workspace @ayu/vision-lab",
+    "storage:reconcile": "npm run storage:reconcile --workspace @ayu/api"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

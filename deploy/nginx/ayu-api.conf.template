@@ -1,0 +1,30 @@
+limit_req_zone $binary_remote_addr zone=ayu_api:10m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=ayu_auth:10m rate=5r/m;
+
+map $http_x_ayu_origin_secret $ayu_origin_authenticated {
+    default 0;
+    "${AYU_ORIGIN_SECRET}" 1;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name ${AYU_ORIGIN_HOST};
+
+    ssl_certificate /etc/letsencrypt/live/${AYU_ORIGIN_HOST}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${AYU_ORIGIN_HOST}/privkey.pem;
+
+    client_max_body_size 6m;
+    access_log /var/log/nginx/ayu-api.access.log combined;
+
+    if ($ayu_origin_authenticated = 0) { return 403; }
+
+    location ~ ^/(auth/login|auth/reauthenticate|auth/mfa/) {
+        limit_req zone=ayu_auth burst=3 nodelay;
+        include /etc/nginx/snippets/ayu-api-proxy.conf;
+    }
+
+    location / {
+        limit_req zone=ayu_api burst=30 nodelay;
+        include /etc/nginx/snippets/ayu-api-proxy.conf;
+    }
+}

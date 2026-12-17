@@ -8,5 +8,14 @@ declare module 'express-session' {
     clientSignature?: string;
     clientIpSignature?: string;
     clientAgentSignature?: string;
+    bindingVersion?: 3;
+    authenticatedAt?: string;
+    reauthenticatedAt?: string;
+    absoluteExpiresAt?: string;
+    riskEventAt?: Record<string, string>;
+    mfaVerifiedAt?: string;
+    pendingMfaUserId?: string;
+    pendingMfaSessionVersion?: number;
+    pendingMfaSecret?: string;
   }
 }

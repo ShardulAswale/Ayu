@@ -8,6 +8,8 @@ import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { CsrfGuard } from '../auth/csrf.guard';
 import { User } from '../auth/user.schema';
+import { RecentAuthGuard } from '../auth/recent-auth.guard';
+import { MfaStepUpGuard } from '../auth/mfa.guard';
 import { ApplyPlanTemplateDto, CreatePlanTemplateDto, DuplicatePlanWeekDto,
   PublishPlanWeekDto, PlanTemplateItemDto } from './plan-workflows.dto';
 
@@ -168,7 +170,7 @@ export class PlanWorkflowsController {
 
   @ApiSecurity('csrf')
   @Post('plans/publish-week')
-  @UseGuards(CsrfGuard)
+  @UseGuards(CsrfGuard, RecentAuthGuard, MfaStepUpGuard)
   async publish(@Req() req: Request, @Body() dto: PublishPlanWeekDto) {
     const { id,staff } = await this.patient(req,dto.patientId);
     const { first,last } = datesForWeek(dto.weekStart);

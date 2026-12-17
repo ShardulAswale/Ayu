@@ -1,0 +1,191 @@
+[
+  {
+    "id": "fixture-food-cooked-rice",
+    "recordType": "food",
+    "name": "Cooked white rice",
+    "aliases": ["rice", "steamed rice", "chawal"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 130, "protein": 2.7, "carbs": 28.2, "fat": 0.3, "fiber": 0.4 },
+    "portions": [{ "id": "rice-bowl-150g", "unit": "bowls", "label": "Small bowl (150 g)", "gramsPerUnit": 150, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-food-chapati",
+    "recordType": "food",
+    "name": "Chapati",
+    "aliases": ["roti", "phulka", "flatbread"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 297, "protein": 9.6, "carbs": 55.8, "fat": 7.5, "fiber": 9.8 },
+    "portions": [{ "id": "chapati-piece-40g", "unit": "pieces", "label": "Medium chapati (40 g)", "gramsPerUnit": 40, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-recipe-yellow-dal",
+    "recordType": "recipe",
+    "name": "Yellow dal",
+    "aliases": ["dal", "daal", "lentil curry", "toor dal"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 180, "protein": 9, "carbs": 27, "fat": 4.5, "fiber": 7 },
+    "portions": [{ "id": "yellow-dal-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 200, "servingsPerUnit": 1 }, { "id": "yellow-dal-bowl", "unit": "bowls", "label": "Bowl (one serving)", "gramsPerUnit": 200, "servingsPerUnit": 1 }, { "id": "yellow-dal-grams", "unit": "grams", "label": "Grams (200 g per serving)", "gramsPerUnit": 1, "servingsPerUnit": 0.005 }]
+  },
+  {
+    "id": "fixture-recipe-dal-makhani",
+    "recordType": "recipe",
+    "name": "Dal makhani",
+    "aliases": ["black dal", "maa ki dal"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 280, "protein": 12, "carbs": 34, "fat": 11, "fiber": 9 },
+    "portions": [{ "id": "dal-makhani-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 220, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-mixed-vegetable",
+    "recordType": "recipe",
+    "name": "Mixed vegetable curry",
+    "aliases": ["mixed vegetables", "vegetable curry", "sabzi", "sabji"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 160, "protein": 5, "carbs": 22, "fat": 7, "fiber": 6 },
+    "portions": [{ "id": "mixed-veg-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 180, "servingsPerUnit": 1 }, { "id": "mixed-veg-bowl", "unit": "bowls", "label": "Bowl (one serving)", "gramsPerUnit": 180, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-paneer-curry",
+    "recordType": "recipe",
+    "name": "Paneer curry",
+    "aliases": ["paneer masala", "paneer gravy", "cottage cheese curry"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 320, "protein": 16, "carbs": 14, "fat": 24, "fiber": 3 },
+    "portions": [{ "id": "paneer-curry-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 220, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-chicken-curry",
+    "recordType": "recipe",
+    "name": "Chicken curry",
+    "aliases": ["chicken masala", "chicken gravy"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 310, "protein": 29, "carbs": 11, "fat": 17, "fiber": 2 },
+    "portions": [{ "id": "chicken-curry-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 240, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-food-curd",
+    "recordType": "food",
+    "name": "Plain curd",
+    "aliases": ["curd", "dahi", "yoghurt", "yogurt"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 61, "protein": 3.5, "carbs": 4.7, "fat": 3.3, "fiber": 0 },
+    "portions": [{ "id": "curd-bowl-100g", "unit": "bowls", "label": "Small bowl (100 g)", "gramsPerUnit": 100, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-food-salad",
+    "recordType": "food",
+    "name": "Indian raw salad",
+    "aliases": ["salad", "kachumber", "cucumber onion salad"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 32, "protein": 1.2, "carbs": 6.8, "fat": 0.2, "fiber": 1.7 },
+    "portions": [{ "id": "salad-bowl-100g", "unit": "bowls", "label": "Small bowl (100 g)", "gramsPerUnit": 100, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-food-mint-chutney",
+    "recordType": "food",
+    "name": "Mint chutney",
+    "aliases": ["green chutney", "pudina chutney", "chutney"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 60, "protein": 2, "carbs": 10, "fat": 1.5, "fiber": 3 },
+    "portions": []
+  },
+  {
+    "id": "fixture-food-pickle",
+    "recordType": "food",
+    "name": "Indian pickle",
+    "aliases": ["achar", "achaar", "pickle"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 120, "protein": 1.5, "carbs": 12, "fat": 8, "fiber": 3 },
+    "portions": []
+  },
+  {
+    "id": "fixture-food-idli",
+    "recordType": "food",
+    "name": "Idli",
+    "aliases": ["steamed rice cake"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 146, "protein": 4.5, "carbs": 29, "fat": 0.7, "fiber": 2.1 },
+    "portions": [{ "id": "idli-piece-40g", "unit": "pieces", "label": "Medium idli (40 g)", "gramsPerUnit": 40, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-recipe-dosa",
+    "recordType": "recipe",
+    "name": "Plain dosa",
+    "aliases": ["dosa", "dosai"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 190, "protein": 5, "carbs": 36, "fat": 3, "fiber": 2 },
+    "portions": [{ "id": "dosa-serving", "unit": "servings", "label": "One dosa", "gramsPerUnit": 100, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-poha",
+    "recordType": "recipe",
+    "name": "Vegetable poha",
+    "aliases": ["poha", "flattened rice"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 250, "protein": 6, "carbs": 44, "fat": 7, "fiber": 4 },
+    "portions": [{ "id": "poha-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 200, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-upma",
+    "recordType": "recipe",
+    "name": "Vegetable upma",
+    "aliases": ["upma", "uppittu"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 240, "protein": 7, "carbs": 39, "fat": 7, "fiber": 5 },
+    "portions": [{ "id": "upma-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 210, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-chole",
+    "recordType": "recipe",
+    "name": "Chole",
+    "aliases": ["chana masala", "chickpea curry"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 260, "protein": 12, "carbs": 38, "fat": 8, "fiber": 10 },
+    "portions": [{ "id": "chole-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 220, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-rajma",
+    "recordType": "recipe",
+    "name": "Rajma",
+    "aliases": ["kidney bean curry", "rajma masala"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 255, "protein": 13, "carbs": 42, "fat": 5, "fiber": 11 },
+    "portions": [{ "id": "rajma-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 220, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-aloo-gobi",
+    "recordType": "recipe",
+    "name": "Aloo gobi",
+    "aliases": ["potato cauliflower curry"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 190, "protein": 5, "carbs": 29, "fat": 7, "fiber": 6 },
+    "portions": [{ "id": "aloo-gobi-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 200, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-recipe-sambar",
+    "recordType": "recipe",
+    "name": "Sambar",
+    "aliases": ["lentil vegetable stew"],
+    "nutritionBasis": "perServing",
+    "nutrients": { "calories": 140, "protein": 7, "carbs": 23, "fat": 3, "fiber": 6 },
+    "portions": [{ "id": "sambar-bowl", "unit": "bowls", "label": "Bowl (one serving)", "gramsPerUnit": 220, "servingsPerUnit": 1 }, { "id": "sambar-serving", "unit": "servings", "label": "Serving", "gramsPerUnit": 220, "servingsPerUnit": 1 }]
+  },
+  {
+    "id": "fixture-food-papad",
+    "recordType": "food",
+    "name": "Roasted papad",
+    "aliases": ["papad", "papadum"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 371, "protein": 25, "carbs": 59, "fat": 3, "fiber": 11 },
+    "portions": [{ "id": "papad-piece-10g", "unit": "pieces", "label": "One papad (10 g)", "gramsPerUnit": 10, "servingsPerUnit": null }]
+  },
+  {
+    "id": "fixture-food-unknown-sweet",
+    "recordType": "food",
+    "name": "Unspecified Indian sweet",
+    "aliases": ["mithai", "sweet"],
+    "nutritionBasis": "per100g",
+    "nutrients": { "calories": 350, "protein": null, "carbs": 55, "fat": 14, "fiber": null },
+    "portions": []
+  }
+]

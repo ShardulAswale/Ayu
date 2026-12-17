@@ -1,0 +1,12 @@
+.git
+.github
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+apps/vision-lab/evaluation/images
+apps/vision-lab/evaluation/outputs
+test/_images
+*.log

@@ -6,7 +6,7 @@ export class SessionExpiredError extends Error {
     this.name = 'SessionExpiredError';
   }
 }
-const api = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '';
+const api = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api';
 const AUTH_TIMEOUT_MS = 60_000;
 
 async function authFetch(url: string, init: RequestInit = {}): Promise<Response> {
@@ -19,13 +19,10 @@ async function authFetch(url: string, init: RequestInit = {}): Promise<Response>
     throw new Error('Unable to reach Ayu server. Please check your connection and retry.');
   }
 }
-function endpoint(path: string) {
-  if (!api) throw new Error('Authentication API is not configured. Set VITE_API_URL at build time.');
-  return api + path;
-}
+function endpoint(path: string) { return api + path; }
 async function parseError(response: Response): Promise<never> {
   if (response.status === 401) throw new SessionExpiredError('Authentication failed or session expired.');
-  if (response.status === 403) throw new Error('Security verification failed. Your browser may not be retaining the session cookie needed for sign-in. Check third-party cookie restrictions for Ayu and retry.');
+  if (response.status === 403) throw new Error('Security verification failed. Refresh the page and retry with a new security token.');
   if (response.status === 429) throw new Error('Too many attempts. Please try again later.');
   throw new Error('Unable to complete the request. Please try again.');
 }
@@ -35,15 +32,28 @@ export async function getCsrf(): Promise<string> {
   const data = await response.json() as { csrfToken: string };
   return data.csrfToken;
 }
-export async function login(email: string, password: string, csrfToken: string): Promise<{ user: SessionUser; csrfToken: string }> {
+export type LoginResult = { user: SessionUser; csrfToken: string; mfaEnrollmentRequired?: boolean } |
+  { mfaRequired: true; csrfToken: string };
+export async function login(email: string, password: string, csrfToken: string): Promise<LoginResult> {
   const response = await authFetch(endpoint('/auth/login'), {
     method: 'POST', credentials: 'include', cache: 'no-store',
     headers: { 'content-type': 'application/json', 'x-ayu-csrf': csrfToken },
     body: JSON.stringify({ email, password }),
   });
   if (!response.ok) return parseError(response);
-  const result = await response.json() as { user: SessionUser; csrfToken: string };
+  const result = await response.json() as LoginResult;
   // Discard any /auth/me started before the session cookie was rotated.
+  sessionCheck.reset();
+  return result;
+}
+export async function verifyMfa(code: string, csrfToken: string): Promise<{ user: SessionUser; csrfToken: string }> {
+  const response = await authFetch(endpoint('/auth/mfa/verify'), {
+    method: 'POST', credentials: 'include', cache: 'no-store',
+    headers: { 'content-type': 'application/json', 'x-ayu-csrf': csrfToken },
+    body: JSON.stringify({ code }),
+  });
+  if (!response.ok) return parseError(response);
+  const result = await response.json() as { user: SessionUser; csrfToken: string };
   sessionCheck.reset();
   return result;
 }

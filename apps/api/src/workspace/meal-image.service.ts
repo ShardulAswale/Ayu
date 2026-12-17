@@ -1,9 +1,7 @@
-import { BadRequestException, Injectable, NotImplementedException, ServiceUnavailableException } from '@nestjs/common';
-import { InjectConnection } from '@nestjs/mongoose';
-import mongoose, { Connection } from 'mongoose';
-const { GridFSBucket, ObjectId } = mongoose.mongo;
-type ObjectId = mongoose.Types.ObjectId;
+import { BadRequestException, Inject, Injectable, NotImplementedException, ServiceUnavailableException } from '@nestjs/common';
+import { Types } from 'mongoose';
 import sharp from 'sharp';
+import { GRIDFS_MEAL_IMAGE_STORE, MEAL_IMAGE_STORE, type MealImageReference, type MealImageStore } from './meal-image.store';
 
 export const MAX_RAW_IMAGE_BYTES = 5 * 1024 * 1024;
 export const MAX_STORED_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -17,9 +15,10 @@ export function imageSignature(buffer: Buffer): 'jpeg' | 'png' | 'webp' | null {
 
 @Injectable()
 export class MealImageService {
-  constructor(@InjectConnection() private readonly connection: Connection) {}
-
-  get bucket() { return new GridFSBucket(this.connection.db!, { bucketName: 'PrivateMealImages' }); }
+  constructor(
+    @Inject(MEAL_IMAGE_STORE) private readonly store: MealImageStore,
+    @Inject(GRIDFS_MEAL_IMAGE_STORE) private readonly legacyGridfs: MealImageStore,
+  ) {}
 
   async sanitise(raw: Buffer): Promise<Buffer> {
     if (!raw?.length || raw.length > MAX_RAW_IMAGE_BYTES || !imageSignature(raw)) {
@@ -42,33 +41,39 @@ export class MealImageService {
     }
   }
 
-  async save(image: Buffer, patientId: ObjectId, entryId: ObjectId): Promise<ObjectId> {
-    const stream = this.bucket.openUploadStream('meal.webp', {
-      contentType: 'image/webp', metadata: { patientId, entryId, createdAt: new Date() },
-    });
-    await new Promise<void>((resolve, reject) => {
-      stream.once('finish', () => resolve());
-      stream.once('error', reject);
-      stream.end(image);
-    });
-    return stream.id as ObjectId;
+  save(image: Buffer, patientId: Types.ObjectId, entryId: Types.ObjectId): Promise<MealImageReference> {
+    return this.store.save(image, patientId, entryId);
   }
 
-  async remove(imageId?: ObjectId | string | null) {
-    if (!imageId || !mongoose.Types.ObjectId.isValid(String(imageId))) return;
-    try { await this.bucket.delete(new ObjectId(String(imageId))); }
-    catch (error) {
-      // A retry can target a GridFS file already removed.
-      if (!String((error as Error).message).includes('FileNotFound')) throw error;
+  referenceForEntry(entry: Record<string, any>): MealImageReference | null {
+    if (entry.imageStorage?.provider && entry.imageStorage.key) return entry.imageStorage;
+    if (entry.imageId && Types.ObjectId.isValid(String(entry.imageId))) {
+      return { provider: 'gridfs', key: String(entry.imageId), size: 0, sha256: '' };
     }
+    return null;
   }
 
-  async read(imageId: ObjectId | string): Promise<Buffer> {
-    const chunks: Buffer[] = [];
-    for await (const chunk of this.bucket.openDownloadStream(new ObjectId(String(imageId)))) {
-      chunks.push(Buffer.from(chunk));
-    }
-    return Buffer.concat(chunks);
+  async remove(item?: MealImageReference | Types.ObjectId | string | null) {
+    const ref = this.normaliseReference(item);
+    if (!ref) return;
+    await this.storeFor(ref).remove(ref);
+  }
+
+  async read(item: MealImageReference | Types.ObjectId | string): Promise<Buffer> {
+    const ref = this.normaliseReference(item);
+    if (!ref) throw new Error('Invalid meal image reference');
+    return this.storeFor(ref).read(ref);
+  }
+
+  private normaliseReference(item?: MealImageReference | Types.ObjectId | string | null): MealImageReference | null {
+    if (!item) return null;
+    if (typeof item === 'object' && 'provider' in item) return item;
+    if (!Types.ObjectId.isValid(String(item))) return null;
+    return { provider: 'gridfs', key: String(item), size: 0, sha256: '' };
+  }
+
+  private storeFor(item: MealImageReference): MealImageStore {
+    return item.provider === 'gridfs' ? this.legacyGridfs : this.store;
   }
 
   async recognise(image: Buffer): Promise<{ label: string; confidence: number }[]> {

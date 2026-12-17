@@ -21,6 +21,7 @@ export interface FoodCatalogPage { items: CatalogFood[]; total: number; page: nu
 export interface FoodEntry {
   id: string; foodName: string; eatenAt: string; quantity: number; unit: string;
   notes?: string; recipeId?: string; imageId?: string;
+  imageStorage?: { provider: 'gridfs'|'oci'; key: string; size: number; sha256: string };
   nutrition?: { calories: number; protein: number; carbs: number; fat: number; fiber: number };
 }
 export interface PlanEntry {
@@ -33,9 +34,8 @@ export interface Appointment {
 }
 export interface ProgressEntry { id: string; metric: string; value: number; unit: string; measuredAt: string }
 
-const root = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '';
+const root = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '/api';
 export async function workspaceApi<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  if (!root) throw new Error('VITE_API_URL must be configured.');
   const changing = method !== 'GET';
   const csrf = changing ? await getCsrf() : undefined;
   const response = await fetch(root + '/workspace/' + path, {
@@ -60,7 +60,6 @@ export async function workspaceApi<T>(path: string, method = 'GET', data?: unkno
 
 /** Authenticated multipart upload. Never submit patient images to a public storage URL. */
 export async function mealImageRequest(entryId: string, method: 'GET'|'POST'|'DELETE', file?: Blob): Promise<Response> {
-  if (!root) throw new Error('API is not configured');
   const csrf = method === 'GET' ? undefined : await getCsrf();
   const form = file ? new FormData() : undefined;
   if (form && file) form.append('image', file, 'sanitised-meal.webp');

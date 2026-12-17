@@ -1,0 +1,26 @@
+export class HttpError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+export function errorResponse(error) {
+  if (error instanceof HttpError) {
+    return {
+      status: error.status,
+      body: { error: { code: error.code, message: error.message } },
+    };
+  }
+  return {
+    status: 500,
+    body: {
+      error: {
+        code: "internal_error",
+        message: "The Vision Lab could not complete the request.",
+      },
+    },
+  };
+}

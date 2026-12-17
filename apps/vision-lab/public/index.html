@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ayu Local Vision Lab</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">Local feasibility trial</p>
+        <h1>Ayu Multi-Food Vision Lab</h1>
+        <p class="lede">Review every detected dish, confirm its catalogue record and portion, then calculate a deterministic known subtotal.</p>
+      </div>
+      <span class="privacy">Local only · no history</span>
+    </header>
+
+    <main>
+      <section class="panel upload-panel" aria-labelledby="upload-heading">
+        <div>
+          <h2 id="upload-heading">1. Choose a meal photograph</h2>
+          <p>JPEG, PNG, or WebP. The browser and server re-encode it to metadata-free WebP.</p>
+          <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="actions">
+            <button id="analyse-button" disabled>Analyse meal</button>
+            <button id="clear-button" class="secondary" disabled>Clear</button>
+          </div>
+          <p id="status" role="status">No image selected.</p>
+        </div>
+        <div class="preview-shell">
+          <img id="preview" alt="Sanitised meal preview" hidden>
+          <span id="preview-placeholder">Sanitised preview</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="review-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="review-heading">2. Review detected foods</h2>
+            <p>Catalogue suggestions are never accepted without your selection.</p>
+          </div>
+          <button id="add-item-button" class="secondary" disabled>Add missed item</button>
+        </div>
+        <div id="items" class="items">
+          <p class="empty">Run analysis to create one card per distinct food.</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="nutrition-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="nutrition-heading">3. Nutrition</h2>
+            <p>Values are loaded from the selected catalogue record, never from the vision model.</p>
+          </div>
+          <div class="actions">
+            <button id="calculate-button" disabled>Calculate known totals</button>
+            <button id="export-button" class="secondary" disabled>Export JSON</button>
+          </div>
+        </div>
+        <div id="nutrition-output" class="nutrition-output">
+          <p class="empty">Confirm records and portions to calculate nutrition.</p>
+        </div>
+      </section>
+    </main>
+
+    <template id="item-template">
+      <article class="food-card">
+        <div class="card-heading">
+          <div>
+            <span class="item-number"></span>
+            <span class="badges"></span>
+          </div>
+          <button class="remove-button danger" type="button">Remove</button>
+        </div>
+        <label>Observed food name
+          <input class="food-name" type="text" maxlength="100">
+        </label>
+        <div class="alternatives"></div>
+        <div class="match-row">
+          <label>Catalogue record
+            <select class="match-select">
+              <option value="">Unmatched — no nutrition</option>
+            </select>
+          </label>
+          <button class="rematch-button secondary" type="button">Search name</button>
+        </div>
+        <div class="portion-editor"></div>
+        <p class="match-note"></p>
+      </article>
+    </template>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
