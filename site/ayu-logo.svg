@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" role="img" aria-labelledby="title description">
+  <title id="title">Ayu by Shruti Kulkarni</title>
+  <desc id="description">Nutrition and wellness</desc>
+  <defs>
+    <linearGradient id="copper" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#9f552c"/>
+      <stop offset=".48" stop-color="#d18a4d"/>
+      <stop offset="1" stop-color="#80502f"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(260 10)">
+    <circle cy="15" r="8" fill="#b76031"/>
+    <path d="M-15 28C-47 5-68 6-83 14c29 9 49 30 62 51" fill="url(#copper)"/>
+    <path d="M15 28C47 5 68 6 83 14 54 23 34 44 21 65" fill="url(#copper)"/>
+    <path d="M0 62C-33 28-73 34-79 59c-7 30 35 41 70 10 23-20 45-31 67-24 29 10 25 43-2 48-21 4-40-9-56-31Z" fill="none" stroke="url(#copper)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <text x="260" y="155" text-anchor="middle" fill="#394329" font-family="'Playfair Display',Georgia,serif" font-size="91" font-weight="500" letter-spacing="-7">Ayu</text>
+  <text x="260" y="184" text-anchor="middle" fill="#8f5432" font-family="'DM Sans',Arial,sans-serif" font-size="12" letter-spacing="7">BY SHRUTI KULKARNI</text>
+  <path d="M74 205h74M372 205h74" stroke="#9d6946" stroke-width="1"/>
+  <text x="260" y="210" text-anchor="middle" fill="#394329" font-family="'DM Sans',Arial,sans-serif" font-size="10" letter-spacing="5">NUTRITION AND WELLNESS</text>
+</svg>
