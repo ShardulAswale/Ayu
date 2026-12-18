@@ -17,14 +17,14 @@ export function Seo({ title, description }: { title: string; description: string
     setMeta('meta[property="og:description"]', { property: 'og:description', content: description });
     setMeta('meta[property="og:type"]', { property: 'og:type', content: 'website' });
     setMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl });
-    setMeta('meta[property="og:image"]', { property: 'og:image', content: new URL('/shruti-kulkarni.webp', window.location.origin).toString() });
+    setMeta('meta[property="og:image"]', { property: 'og:image', content: new URL('/shruti-kulkarni-cutout.webp', window.location.origin).toString() });
     setMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' });
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
     canonical.href = canonicalUrl;
     let structured = document.head.querySelector<HTMLScriptElement>('script[data-ayu-structured-data]');
     if (!structured) { structured = document.createElement('script'); structured.type = 'application/ld+json'; structured.dataset.ayuStructuredData = 'true'; document.head.appendChild(structured); }
-    structured.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, description: site.description, url: window.location.origin, image: new URL('/shruti-kulkarni.webp', window.location.origin).toString(), founder: { '@type': 'Person', name: site.professional, jobTitle: 'Dietitian, Lifestyle Coach and Certified Diabetes Educator' }, areaServed: 'India', availableLanguage: ['English'] });
+    structured.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name, description: site.description, url: window.location.origin, image: new URL('/shruti-kulkarni-cutout.webp', window.location.origin).toString(), founder: { '@type': 'Person', name: site.professional, jobTitle: 'Dietitian, Lifestyle Coach and Certified Diabetes Educator' }, areaServed: 'India', availableLanguage: ['English'] });
   }, [title, description]);
   return null;
 }
