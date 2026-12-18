@@ -1,6 +1,11 @@
-# Test deployment boundary
+# Optional same-origin proxy deployment boundary
 
-The Cloudflare Worker is the only browser-facing API boundary. Configure
+The default Cloudflare deployment is assets-only and the browser connects to
+the DuckDNS API using the build-time `VITE_API_URL`. It does not require an
+origin secret.
+
+The proxy configuration in `apps/edge-worker` is retained as an optional
+future hardening path. If it is enabled, configure
 `API_ORIGIN` as the HTTPS DuckDNS origin and store `AYU_ORIGIN_SECRET` with
 `wrangler secret put AYU_ORIGIN_SECRET`; never put the secret in `wrangler.jsonc`.
 

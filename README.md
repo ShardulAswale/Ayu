@@ -145,9 +145,9 @@ only replaces its reserved fixture IDs and must never be used for real patients.
 
 ```text
 browser
-  -> Cloudflare Worker (static app and /api/* same-origin proxy)
-  -> HTTPS DuckDNS origin
-  -> Nginx origin-secret check and rate limit
+  -> Cloudflare Worker static assets
+  -> HTTPS DuckDNS API origin (configured by VITE_API_URL)
+  -> Nginx rate limit
   -> NestJS on 127.0.0.1:3000
   -> MongoDB Atlas (structured test data)
   -> private OCI Object Storage or legacy GridFS (sanitised meal photos)
@@ -178,16 +178,16 @@ The Cloudflare deployment serves the same React application for all browser path
 - `/admin` — legacy redirect to `/login`; existing `/#login` and `/#dashboard` bookmarks remain accepted.
 - `/` — public landing page with a single Log in link and informational Sign up page.
 
-Build the web workspace, set the Worker's `API_ORIGIN` to the HTTPS DuckDNS
-origin, and provision `AYU_ORIGIN_SECRET` with `wrangler secret put`; never put
-the secret in source control. The browser uses the default same-origin `/api`
-path, so production does not need `VITE_API_URL` or cross-site cookies. Deploy
-from the repository root with `npx wrangler deploy --config wrangler.jsonc`.
-Verify direct navigation and refresh, login in Safari/Firefox, CSRF rejection,
-and that the DuckDNS origin rejects requests without the origin secret. The
-frontend chooses the dashboard from the authenticated role returned by the
-API, but every endpoint still enforces server-side role and resource access.
-Signup is not enabled.
+Build the web workspace with
+`VITE_API_URL=https://ayu-api.duckdns.org`, then deploy from the repository
+root with `npx wrangler deploy --config wrangler.jsonc`. This is an assets-only
+deployment: `API_ORIGIN` and `AYU_ORIGIN_SECRET` are not required by
+Cloudflare. The DuckDNS API must allow the frontend origin and retain its
+existing cross-origin session-cookie configuration. Verify direct navigation
+and refresh, login in Safari/Firefox, and CSRF rejection. The frontend chooses
+the dashboard from the authenticated role returned by the API, but every
+endpoint still enforces server-side role and resource access. Signup is not
+enabled.
 
 ## API documentation (Swagger/OpenAPI)
 
