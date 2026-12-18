@@ -97,6 +97,6 @@ export function LoginPage() {
       <div className="ayu-password-field"><input id="ayu-password" type={visible ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password"/><button type="button" onClick={() => setVisible(v => !v)} aria-label={visible ? 'Hide password' : 'Show password'}>{visible ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
       <button className="ayu-login-submit" type="submit" disabled={!configured || busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
     </form>}
-    <p className="ayu-login-note"><a href="/#signup">Sign up information</a></p>
+    <p className="ayu-login-note">Patient accounts are created by invitation.</p>
   </div></main>;
 }

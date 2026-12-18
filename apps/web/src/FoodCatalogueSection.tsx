@@ -38,7 +38,7 @@ export function FoodCatalogueSection() {
       } catch (cause) {
         if (!active) return;
         if (cause instanceof SessionExpiredError) {
-          window.location.replace('/login');
+          window.location.replace('/signin');
           return;
         }
         setResponse(null);

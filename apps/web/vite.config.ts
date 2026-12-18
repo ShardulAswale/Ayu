@@ -34,7 +34,7 @@ export default defineConfig(({ command, mode }) => {
     workbox: {
       globPatterns: ['**/*.{js,css,html,svg}'],
       navigateFallback: `${base}index.html`,
-      navigateFallbackDenylist: [/^\/login(?:\/|$)/, /^\/dashboard(?:\/|$)/, /^\/api(?:\/|$)/],
+      navigateFallbackDenylist: [/^\/(?:signin|login)(?:\/|$)/, /^\/dashboard(?:\/|$)/, /^\/api(?:\/|$)/],
       cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true,
       runtimeCaching: [],
     }

@@ -7,9 +7,9 @@ import { LoginPage } from './LoginPage';
 import { isDashboardPath } from './role-routing.mjs';
 import { AboutPage, ApproachPage, ContactPage, HomePage, InsightsPage, LegalPage, ServicesPage } from './portfolio/PublicPages';
 
-function LegacyAdminRedirect() {
-  React.useEffect(() => { window.location.replace('/login'); }, []);
-  return <main className="route-status"><p>Redirecting to <a href="/login">client login</a>…</p></main>;
+function SignInRedirect() {
+  React.useEffect(() => { window.location.replace('/signin'); }, []);
+  return <main className="route-status"><p>Redirecting to <a href="/signin">client login</a>…</p></main>;
 }
 
 function NotFoundPage() {
@@ -32,8 +32,8 @@ function App() {
   React.useEffect(() => { const onHashChange = () => setRoute(window.location.hash); window.addEventListener('hashchange', onHashChange); return () => window.removeEventListener('hashchange', onHashChange); }, []);
   const pathname = window.location.pathname.replace(/\/$/, '') || '/';
   if (isDashboardPath(pathname) || route === '#dashboard') return <DashboardPage/>;
-  if (pathname === '/admin') return <LegacyAdminRedirect/>;
-  if (pathname === '/login' || route === '#login') return <LoginPage/>;
+  if (pathname === '/admin' || pathname === '/login' || route === '#login') return <SignInRedirect/>;
+  if (pathname === '/signin') return <LoginPage/>;
   if (route.startsWith('#activate?')) return <ActivatePage token={new URLSearchParams(route.slice('#activate?'.length)).get('token') || ''}/>;
   return publicRoutes[pathname] || <NotFoundPage/>;
 }

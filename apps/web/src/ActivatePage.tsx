@@ -27,7 +27,7 @@ export function ActivatePage({ token }: { token: string }) {
     <a href="/">← Ayu home</a>
     <h1>Activate your patient account</h1>
     {success ? <><p role="status">Your account is activated. You can now sign in.</p>
-      <a className="primary-button" href="/login">Go to login</a></> :
+      <a className="primary-button" href="/signin">Go to login</a></> :
       <form onSubmit={event => { void submit(event); }} style={{display:'grid',gap:14}}>
         <p>Set a personal password. This one-time invitation expires after 48 hours. Do not share this link.</p>
         {error && <p role="alert">{error}</p>}

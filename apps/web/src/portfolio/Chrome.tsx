@@ -43,13 +43,13 @@ export function Header({ activePath }: { activePath: string }) {
     <div className="portfolio-nav-shell">
       <a className="portfolio-logo" href="/" aria-label="AYU home"><BrandLogo compact/></a>
       <nav className="desktop-nav" aria-label="Main navigation">{navigation.map(item => <a className={activePath === item.href ? 'is-active' : ''} href={item.href} key={item.href}>{item.label}</a>)}</nav>
-      <div className="nav-actions"><a className="nav-book" href="/contact">Book a consultation</a><a className="nav-login" href="/login">Client login</a></div>
+      <div className="nav-actions"><a className="nav-book" href="/contact">Book a consultation</a><a className="nav-login" href="/signin">Client login</a></div>
       <button className="mobile-menu-trigger" type="button" onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-controls="mobile-navigation" aria-expanded={menuOpen}><Menu/></button>
     </div>
     <div ref={menuRef} id="mobile-navigation" className={`mobile-menu${menuOpen ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden={!menuOpen}>
       <div className="mobile-menu-top"><BrandLogo compact/><button type="button" onClick={close} aria-label="Close navigation"><X/></button></div>
       <nav aria-label="Mobile navigation">{navigation.map((item, index) => <a tabIndex={menuOpen ? 0 : -1} href={item.href} onClick={close} key={item.href}><span>0{index + 1}</span>{item.label}</a>)}</nav>
-      <div className="mobile-menu-actions"><a tabIndex={menuOpen ? 0 : -1} href="/contact" onClick={close}>Book a consultation</a><a tabIndex={menuOpen ? 0 : -1} href="/login" onClick={close}>Client login</a></div>
+      <div className="mobile-menu-actions"><a tabIndex={menuOpen ? 0 : -1} href="/contact" onClick={close}>Book a consultation</a><a tabIndex={menuOpen ? 0 : -1} href="/signin" onClick={close}>Client login</a></div>
     </div>
     <span className="page-scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true"/>
   </header>;

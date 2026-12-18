@@ -167,7 +167,7 @@ export function DashboardPage() {
     const delay = window.setTimeout(() => { if (active) setAuthSlow(true); }, 6000);
     void currentUser().then(identity => {
       if (!active) return;
-      if (!identity) { window.location.replace('/login'); return; }
+      if (!identity) { window.location.replace('/signin'); return; }
       const canonical = dashboardPathForRole(identity.role);
       if (window.location.pathname !== canonical || window.location.hash === '#dashboard') {
         window.location.replace(canonical); return;
@@ -236,7 +236,7 @@ export function DashboardPage() {
         if (cause instanceof SessionExpiredError) {
           reloadCounter.current++;
           setStats(null); setUser(null);
-          window.location.replace('/login');
+          window.location.replace('/signin');
           return;
         }
         setFailedSections(previous => [...previous, keys[index]]);
@@ -261,7 +261,7 @@ export function DashboardPage() {
       setNotice(message);
       setFormOpen(false);
     } catch (cause) {
-      if (cause instanceof SessionExpiredError) { window.location.replace('/login'); return; }
+      if (cause instanceof SessionExpiredError) { window.location.replace('/signin'); return; }
       setError(cause instanceof Error ? cause.message : 'Could not save changes.');
     } finally { setBusy(false); }
   };
@@ -272,13 +272,13 @@ export function DashboardPage() {
   };
   const logoutNow = async () => {
     setBusy(true);
-    try { await logout(await getCsrf()); window.location.replace('/login'); }
+    try { await logout(await getCsrf()); window.location.replace('/signin'); }
     catch { setError('Sign out failed. Please try again.'); setBusy(false); }
   };
 
   if (authLoading) return <main className="ayu-login-page"><p role="status">Verifying session… {authSlow ? 'The server may be waking after inactivity.' : ''}</p></main>;
   if (!user) return <main className="ayu-login-page"><div className="ayu-login-card">
-    <p role="alert">{error || 'Please sign in.'}</p><button type="button" onClick={() => window.location.reload()}>Retry session check</button> <a href="/login">Go to login</a>
+    <p role="alert">{error || 'Please sign in.'}</p><button type="button" onClick={() => window.location.reload()}>Retry session check</button> <a href="/signin">Go to login</a>
   </div></main>;
 
   const role = user.role;
